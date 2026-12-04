@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Calendar, FolderKanban, Users, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { Calendar, FolderKanban, Users, Plus, Trash2, CheckCircle2, RefreshCw } from "lucide-react";
 import CyberNav from "../components/CyberNav";
 import { useAuth } from "../context/useAuth";
 import {
@@ -17,7 +17,7 @@ import {
 } from "../services/bdaccData";
 
 export default function PortalPage() {
-  const { user, profile, loading, isStaff } = useAuth();
+  const { user, profile, profileError, loading, isStaff, refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState("events");
   const [events, setEvents] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -159,12 +159,22 @@ export default function PortalPage() {
             <h1 className="mt-2 text-2xl md:text-3xl font-bold">
               Welcome, {profile?.full_name || user?.email}
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              {profile?.roll_number ? `Roll No: ${profile.roll_number} • ` : ""}
-              Role:{" "}
-              <span className="text-blue-300 font-mono uppercase">
-                {profile?.role || "member"}
+            <p className="mt-1 text-sm text-slate-400 flex flex-wrap items-center gap-2">
+              <span>
+                {profile?.roll_number ? `Roll No: ${profile.roll_number} • ` : ""}
+                Role:{" "}
+                <span className="text-blue-300 font-mono uppercase">
+                  {profile?.role || "member (no profile row)"}
+                </span>
               </span>
+              <button
+                type="button"
+                onClick={refreshProfile}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-white/15 text-xs font-mono text-slate-300 hover:border-cyan-400 hover:text-cyan-200 transition"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>Refresh</span>
+              </button>
             </p>
           </div>
 
@@ -195,11 +205,23 @@ export default function PortalPage() {
         </div>
 
         {!isStaff && (
-          <div className="mt-6 rounded-xl border border-blue-400/30 bg-blue-500/10 px-5 py-4 text-sm text-blue-100">
-            You are signed in with a standard <span className="font-mono">member</span>{" "}
-            profile. Supabase Row Level Security (RLS) restricts write operations to{" "}
-            <span className="font-mono">lead</span> and{" "}
-            <span className="font-mono">admin</span> roles.
+          <div className="mt-6 rounded-xl border border-blue-400/30 bg-blue-500/10 px-5 py-4 text-sm text-blue-100 space-y-1">
+            <p>
+              You are signed in with a standard <span className="font-mono">member</span>{" "}
+              profile. Supabase Row Level Security (RLS) restricts write operations to{" "}
+              <span className="font-mono">lead</span> and{" "}
+              <span className="font-mono">admin</span> roles.
+            </p>
+            {profileError && (
+              <p className="text-xs font-mono text-amber-300">
+                Profile lookup error: {profileError}
+              </p>
+            )}
+            {!profile && !profileError && (
+              <p className="text-xs font-mono text-amber-300">
+                No row found in public.profiles for user {user?.email}. Run schema.sql and upsert your row in public.profiles, then click Refresh.
+              </p>
+            )}
           </div>
         )}
 

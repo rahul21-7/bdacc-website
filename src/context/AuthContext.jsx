@@ -6,11 +6,13 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [profileError, setProfileError] = useState("");
   const [loading, setLoading] = useState(isSupabaseConfigured);
 
   const loadProfile = useCallback(async (userId) => {
     if (!supabase || !userId) {
       setProfile(null);
+      setProfileError("");
       return null;
     }
 
@@ -24,14 +26,17 @@ export function AuthProvider({ children }) {
       if (error) {
         console.warn("Profile lookup skipped:", error.message);
         setProfile(null);
+        setProfileError(error.message);
         return null;
       }
 
       setProfile(data ?? null);
+      setProfileError("");
       return data ?? null;
     } catch (err) {
       console.warn("Profile lookup error:", err);
       setProfile(null);
+      setProfileError(err?.message || "Failed to load profile");
       return null;
     }
   }, []);
@@ -123,6 +128,7 @@ export function AuthProvider({ children }) {
         session,
         user,
         profile,
+        profileError,
         loading,
         isStaff,
         isConfigured: isSupabaseConfigured,
