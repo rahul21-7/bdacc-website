@@ -145,45 +145,54 @@ alter table public.projects enable row level security;
 alter table public.blog_posts enable row level security;
 
 -- Profiles policies
+drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
   on public.profiles for select
   using (auth.uid() = id or public.is_club_staff());
 
+drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
 -- Members policies
+drop policy if exists "Public can view approved members" on public.members;
 create policy "Public can view approved members"
   on public.members for select
   using (approved = true or public.is_club_staff());
 
+drop policy if exists "Authenticated users can request membership" on public.members;
 create policy "Authenticated users can request membership"
   on public.members for insert
   to authenticated
   with check (profile_id = auth.uid() and approved = false);
 
+drop policy if exists "Club staff can manage members" on public.members;
 create policy "Club staff can manage members"
   on public.members for all
   using (public.is_club_staff())
   with check (public.is_club_staff());
 
 -- Events policies
+drop policy if exists "Public can view events" on public.events;
 create policy "Public can view events"
   on public.events for select
   using (true);
 
+drop policy if exists "Club staff can manage events" on public.events;
 create policy "Club staff can manage events"
   on public.events for all
   using (public.is_club_staff())
   with check (public.is_club_staff());
 
 -- Event registrations policies
+drop policy if exists "Users can view own registrations or staff can view all" on public.event_registrations;
 create policy "Users can view own registrations or staff can view all"
   on public.event_registrations for select
   using (auth.uid() = user_id or public.is_club_staff());
 
+drop policy if exists "Anyone can register for open events" on public.event_registrations;
 create policy "Anyone can register for open events"
   on public.event_registrations for insert
   with check (
@@ -194,21 +203,34 @@ create policy "Anyone can register for open events"
   );
 
 -- Projects policies
+drop policy if exists "Public can view projects" on public.projects;
 create policy "Public can view projects"
   on public.projects for select
   using (true);
 
+drop policy if exists "Club staff can manage projects" on public.projects;
 create policy "Club staff can manage projects"
   on public.projects for all
   using (public.is_club_staff())
   with check (public.is_club_staff());
 
 -- Blog posts policies
+drop policy if exists "Public can view published blogs" on public.blog_posts;
 create policy "Public can view published blogs"
   on public.blog_posts for select
   using (is_published = true or public.is_club_staff());
 
+drop policy if exists "Club staff can manage blogs" on public.blog_posts;
 create policy "Club staff can manage blogs"
   on public.blog_posts for all
   using (public.is_club_staff())
   with check (public.is_club_staff());
+
+-- Table-level grants required by PostgREST (row access remains enforced by RLS above)
+grant usage on schema public to anon, authenticated;
+grant select on public.members, public.events, public.projects, public.blog_posts to anon, authenticated;
+grant insert on public.event_registrations to anon, authenticated;
+grant select on public.event_registrations to authenticated;
+grant select, update on public.profiles to authenticated;
+grant insert, update, delete on public.members, public.events, public.projects, public.blog_posts to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
