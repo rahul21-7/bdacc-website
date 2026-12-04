@@ -1,16 +1,42 @@
-# React + Vite
+# BDACC Official Web Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Official web portal for the **Big Data Analytics and Consulting Cell (BDACC)** at **NIT Warangal**, showcasing club initiatives, team rosters, events, technical blogs, and student consultancy projects.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Frontend:** React 19, React Router, Vite, Tailwind CSS, Lucide Icons
+- **3D Visualization:** Three.js, React Three Fiber, Drei, Postprocessing
+- **Backend & Auth:** Supabase (PostgreSQL relational schemas, Row Level Security, Supabase Auth)
+- **Messaging:** EmailJS (contact form delivery)
 
-## React Compiler
+## Key Architecture Highlights
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Interactive 3D Neural Core (`src/components/HeroAI.jsx`)**
+   - Mounted once at the application root so WebGL context and shaders persist smoothly across routes.
+   - Pointer-driven parallax/orbital tilt and click-triggered energy pulses.
+   - Adaptive mesh complexity (reduced particle/star counts, clamped DPR, and `prefers-reduced-motion` support) plus `InstancedMesh` node rendering and explicit GPU `BufferGeometry` disposal on unmount.
 
-## Expanding the ESLint configuration
+2. **Supabase Relational Data & Auth (`supabase/schema.sql`, `src/context/AuthContext.jsx`, `src/services/bdaccData.js`)**
+   - Normalized PostgreSQL schema covering `profiles`, `members`, `events`, `event_registrations`, `projects`, and `blog_posts` with foreign keys and Row Level Security (RLS) policies.
+   - Direct client-side queries and authenticated staff management (`/auth` and `/portal`) via Supabase PostgREST + RLS without boilerplate CRUD backend logic.
+   - Graceful fallback to Google Sheets (members) and curated local data when Supabase tables have not yet been seeded.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Configure `.env`:
+   ```env
+   VITE_SUPABASE_URL=...
+   VITE_SUPABASE_ANON_KEY=...
+   VITE_EMAILJS_SERVICE_ID=...
+   VITE_EMAILJS_TEMPLATE_ID=...
+   VITE_EMAILJS_PUBLIC_KEY=...
+   ```
+3. Provision the database in your Supabase SQL Editor by running `supabase/schema.sql` followed by `supabase/seed.sql`.
+4. Start the dev server:
+   ```bash
+   npm run dev
+   ```
