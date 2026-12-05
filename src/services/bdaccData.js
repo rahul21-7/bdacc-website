@@ -269,17 +269,17 @@ export async function registerForEvent({
     throw new Error("Supabase is not configured for live registration.");
   }
 
-  const { data, error } = await supabase
-    .from("event_registrations")
-    .insert({
-      event_id: eventId,
-      user_id: userId,
-      attendee_name: attendeeName.trim(),
-      attendee_email: attendeeEmail.trim().toLowerCase(),
-      roll_number: rollNumber.trim() || null,
-    })
-    .select()
-    .single();
+  const payload = {
+    event_id: eventId,
+    user_id: userId,
+    attendee_name: attendeeName.trim(),
+    attendee_email: attendeeEmail.trim().toLowerCase(),
+    roll_number: rollNumber.trim() || null,
+  };
+
+  // Avoid chaining .select() so unauthenticated (anon) visitors can register
+  // under insert-only RLS without failing PostgREST SELECT policy checks.
+  const { error } = await supabase.from("event_registrations").insert(payload);
 
   if (error) {
     if (error.code === "23505") {
@@ -288,7 +288,7 @@ export async function registerForEvent({
     throw error;
   }
 
-  return data;
+  return payload;
 }
 
 export async function fetchProjects() {

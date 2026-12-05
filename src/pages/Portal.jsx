@@ -86,6 +86,17 @@ export default function PortalPage() {
     return <Navigate to="/auth" replace />;
   }
 
+  const runStaffAction = async (actionFn, successMsg) => {
+    setStatusMsg("");
+    try {
+      await actionFn();
+      await loadAll();
+      if (successMsg) setStatusMsg(successMsg);
+    } catch (err) {
+      setStatusMsg(err?.message || "Action failed (requires staff role).");
+    }
+  };
+
   const handleCreateEvent = async (e) => {
     e.preventDefault();
     setStatusMsg("");
@@ -317,23 +328,28 @@ export default function PortalPage() {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={async () => {
-                          await updateEventStatusRecord(
-                            evt.id,
-                            evt.status === "open" ? "closed" : "open"
-                          );
-                          await loadAll();
-                        }}
+                        onClick={() =>
+                          runStaffAction(
+                            () =>
+                              updateEventStatusRecord(
+                                evt.id,
+                                evt.status === "open" ? "closed" : "open"
+                              ),
+                            "Event status updated."
+                          )
+                        }
                         className="px-3 py-1.5 rounded-lg border border-white/15 text-xs font-mono hover:border-cyan-400"
                       >
                         {evt.status === "open" ? "CLOSE REG" : "REOPEN REG"}
                       </button>
                       <button
                         type="button"
-                        onClick={async () => {
-                          await deleteEventRecord(evt.id);
-                          await loadAll();
-                        }}
+                        onClick={() =>
+                          runStaffAction(
+                            () => deleteEventRecord(evt.id),
+                            "Event deleted."
+                          )
+                        }
                         className="p-2 rounded-lg border border-red-400/30 text-red-300 hover:bg-red-500/15"
                         aria-label="Delete event"
                       >
@@ -436,10 +452,12 @@ export default function PortalPage() {
                   {isStaff && (
                     <button
                       type="button"
-                      onClick={async () => {
-                        await deleteProjectRecord(proj.id);
-                        await loadAll();
-                      }}
+                      onClick={() =>
+                        runStaffAction(
+                          () => deleteProjectRecord(proj.id),
+                          "Project deleted."
+                        )
+                      }
                       className="p-2 rounded-lg border border-red-400/30 text-red-300 hover:bg-red-500/15 shrink-0"
                       aria-label="Delete project"
                     >
@@ -537,10 +555,12 @@ export default function PortalPage() {
                   {isStaff && !String(m.id).startsWith("sheet-") && (
                     <button
                       type="button"
-                      onClick={async () => {
-                        await toggleMemberApprovalRecord(m.id, !m.approved);
-                        await loadAll();
-                      }}
+                      onClick={() =>
+                        runStaffAction(
+                          () => toggleMemberApprovalRecord(m.id, !m.approved),
+                          "Member approval updated."
+                        )
+                      }
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono ${
                         m.approved
                           ? "border-emerald-400/40 text-emerald-300"

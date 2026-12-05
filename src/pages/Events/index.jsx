@@ -100,7 +100,7 @@ export default function EventsPage() {
           </h1>
 
           <div className="flex flex-wrap justify-center gap-3">
-            {["all", "workshop", "competition"].map((tab) => (
+            {["all", "workshop", "competition", "seminar", "hackathon"].map((tab) => (
               <button
                 key={tab}
                 type="button"
